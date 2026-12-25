@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "TodoTask": {
+      "title": "TodoTask",
+      "description": "A single user-owned to-do task stored under the authenticated user's private subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching the parent userId wildcard."
+        },
+        "title": {
+          "type": "string",
+          "description": "Concise task title (1 to 120 characters)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional task notes (up to 1000 characters; omitted when empty)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["INBOX", "WORK", "PERSONAL", "ERRANDS", "HEALTH"],
+          "description": "Task category tag matching TaskCategory enum name."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH"],
+          "description": "Task priority level matching TaskPriority enum name."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the task is completed."
+        },
+        "starred": {
+          "type": "boolean",
+          "description": "Whether the task is pinned/starred as important."
+        },
+        "dueDateMillis": {
+          "type": "integer",
+          "description": "Optional due date epoch milliseconds (>= 0; omitted when unset)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp; clients submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "title", "category", "priority", "completed", "starred", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TodoTask" },
+      "description": "Private per-user to-do tasks collection isolated by userId path wildcard."
+    }
+  }
+}

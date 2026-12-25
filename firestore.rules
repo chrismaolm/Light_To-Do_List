@@ -1,0 +1,111 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTodoTask(data, ownerUid) {
+      return data.userId is string &&
+             data.userId == ownerUid &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 120 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000)) &&
+             data.category is string &&
+             data.category in ['INBOX', 'WORK', 'PERSONAL', 'ERRANDS', 'HEALTH'] &&
+             data.priority is string &&
+             data.priority in ['LOW', 'MEDIUM', 'HIGH'] &&
+             data.completed is bool &&
+             data.starred is bool &&
+             (!('dueDateMillis' in data) || (data.dueDateMillis is int && data.dueDateMillis >= 0)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/tasks/{taskId} {
+      // Single-document read enforces path ID validation and ownership
+      allow get: if isOwner(userId) && isValidId(taskId);
+
+      // Subcollection list enforces ownership strictly via path wildcard
+      allow list: if isOwner(userId);
+
+      // Create requires exact allowed/required keys (excluding @DocumentId `id`)
+      allow create: if isOwner(userId) &&
+                       isValidId(taskId) &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'title',
+                         'category',
+                         'priority',
+                         'completed',
+                         'starred',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'title',
+                         'notes',
+                         'category',
+                         'priority',
+                         'completed',
+                         'starred',
+                         'dueDateMillis',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       isValidTodoTask(incoming(), userId);
+
+      // Update validates full projected document state, immutability, and explicit action keys
+      allow update: if isOwner(userId) &&
+                       isValidId(taskId) &&
+                       isValidTodoTask(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action: Toggle completion
+                         incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+                         // Action: Toggle star
+                         incoming().diff(existing()).affectedKeys().hasOnly(['starred', 'updatedAt']) ||
+                         // Action: Full edit (supports clearing optional notes/dueDateMillis)
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title',
+                           'notes',
+                           'category',
+                           'priority',
+                           'completed',
+                           'starred',
+                           'dueDateMillis',
+                           'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(taskId);
+    }
+  }
+}
