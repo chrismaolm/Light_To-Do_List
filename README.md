@@ -1,8 +1,5 @@
 # 轻单 · Light_To-Do_List
-<img width="551" height="1208" alt="image" src="https://github.com/user-attachments/assets/a45aff1a-8b9b-4b3c-bdc9-8586ff4101ba" />
-<img width="557" height="1213" alt="image" src="https://github.com/user-attachments/assets/626ceab9-6666-430d-b67b-2a3012ebeaf6" />
-<img width="565" height="1154" alt="image" src="https://github.com/user-attachments/assets/d6130b92-f49c-4c55-8fb7-e801c38ef91c" />
-
+<img width="551" height="1208" alt="image" src="https://github.com/user-attachments/assets/a45aff1a-8b9b-4b3c-bdc9-8586ff4101ba" /><img width="557" height="1213" alt="image" src="https://github.com/user-attachments/assets/626ceab9-6666-430d-b67b-2a3012ebeaf6" /><img width="565" height="1154" alt="image" src="https://github.com/user-attachments/assets/d6130b92-f49c-4c55-8fb7-e801c38ef91c" />
 > 云端同步 · 轻盈专注
 
 一款基于 **Jetpack Compose + Material 3** 的极简 Android 待办清单应用，支持 Google 登录与 Firestore 多端实时同步、深浅色主题切换、定时提醒与沉浸式毛玻璃交互。
